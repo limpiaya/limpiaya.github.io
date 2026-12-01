@@ -24,6 +24,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://limpiaya:${POSTGRES_PASSWORD}@db:5432/limpiaya
       ADMIN_API_KEY: ${ADMIN_API_KEY:?Define ADMIN_API_KEY in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://limpiaya.github.io}
       ENVIRONMENT: ${ENVIRONMENT:-production}
     depends_on:

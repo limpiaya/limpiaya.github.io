@@ -73,6 +73,16 @@ class InquiryRead(BaseModel):
     created_at: datetime
 
 
+class GoogleTokenRequest(BaseModel):
+    credential: Annotated[str, Field(min_length=100, max_length=8192)]
+
+
+class CustomerAccountRead(BaseModel):
+    id: int
+    email: EmailStr
+    name: str
+
+
 class CustomerRead(BaseModel):
     id: int
     name: str

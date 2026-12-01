@@ -27,13 +27,13 @@ La compilación de producción es `npm run build`; Vite genera `dist/` con JavaS
 ### Publicación en GitHub Pages
 
 1. En GitHub, configura **Settings → Pages → Build and deployment → GitHub Actions**.
-2. Si ya publicaste la API, crea una variable de repositorio llamada `VITE_API_BASE_URL` con su URL HTTPS pública, por ejemplo `https://api.tu-dominio.co`. Es una URL pública, no una clave secreta.
+2. Si ya publicaste la API, crea una variable de repositorio llamada `VITE_API_BASE_URL` con su URL HTTPS pública, por ejemplo `https://api.tu-dominio.co`. Es una URL pública, no una clave secreta. La web toma el ID público de OAuth desde `.env.production`.
 3. Asegúrate de incluir `https://limpiaya.github.io` en `CORS_ORIGINS` de la API.
 4. El workflow `.github/workflows/pages.yml` compila y publica `dist/` al hacer push a `main`.
 
 ## API, clientes y servicios
 
-La API sirve el catálogo de servicios, guarda las solicitudes de cotización y mantiene registros de clientes a partir del teléfono de contacto. El catálogo inicial se comparte con el sitio desde `data/services.json`.
+La API sirve el catálogo de servicios, guarda las solicitudes de cotización y mantiene registros de clientes a partir del teléfono de contacto. El acceso con Google valida el ID token en servidor y crea un registro de cuenta con el identificador, nombre y correo verificado; el cliente también puede eliminar su cuenta. El catálogo inicial se comparte con el sitio desde `data/services.json`.
 
 Requiere Docker Compose y `openssl` y `age` en la máquina de administración.
 
@@ -52,7 +52,7 @@ Requiere Docker Compose y `openssl` y `age` en la máquina de administración.
    ```
 
    El segundo comando muestra el destinatario público que va en `BACKUP_AGE_RECIPIENT`.
-3. Copia `.env.example` a `.env` y completa `POSTGRES_PASSWORD`, `ADMIN_API_KEY`, `BACKUP_AGE_RECIPIENT` y `CORS_ORIGINS`. No subas `.env` ni la clave privada.
+3. Copia `.env.example` a `.env` y completa `POSTGRES_PASSWORD`, `ADMIN_API_KEY`, `GOOGLE_CLIENT_ID`, `BACKUP_AGE_RECIPIENT` y `CORS_ORIGINS`. No subas `.env` ni la clave privada. `GOOGLE_CLIENT_ID` es el identificador público del cliente web; nunca copies el secreto OAuth al frontend ni al repositorio.
 4. Inicia los servicios:
 
    ```bash
@@ -75,6 +75,7 @@ Endpoints principales:
 - `GET /health`
 - `GET /v1/services`
 - `POST /v1/inquiries`
+- `POST|DELETE /v1/auth/google` (crear/validar o eliminar cuenta de cliente)
 - `GET /v1/admin/inquiries`
 - `GET /v1/admin/customers`
 - `DELETE /v1/admin/customers/{id}`
@@ -85,6 +86,6 @@ Endpoints principales:
 
 - Completa la identificación legal del responsable de datos y revisa el aviso de privacidad para tu empresa, proveedor de alojamiento, tiempos de conservación y procedimiento de atención. El formulario registra la aceptación y la versión del texto, pero este repositorio no reemplaza la aprobación de una política final.
 - Despliega la API sobre HTTPS, establece el secreto de administrador, limita el acceso administrativo y verifica que los respaldos cifrados se puedan restaurar.
-- La autenticación de clientes por Google no está configurada: requiere un proyecto de Google Cloud, credenciales OAuth y una política de cuentas. Google Maps se abre como búsqueda externa y no solicita la ubicación del visitante ni carga un SDK o clave en la página.
+- Google Auth está configurado en modo de prueba para `https://limpiaya.github.io`; el correo administrador está agregado como tester. Añade los correos autorizados como testers y completa la verificación de Google para permitir el acceso general. La interfaz de acceso solo se muestra cuando también está configurada `VITE_API_BASE_URL` con una API HTTPS. Google Maps se abre como búsqueda externa y no solicita ubicación del visitante ni carga SDK o clave en la página.
 
 La autorización y el uso de datos deben informar su finalidad y conservar evidencia consultable. Consulta la [Ley 1581 de 2012](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981) y los lineamientos de la [Superintendencia de Industria y Comercio](https://sedeelectronica.sic.gov.co/politica-de-tratamiento-de-datos-personales); revisa los textos con quien sea responsable de la protección de datos de Limpiaya antes de activar la captura en producción.

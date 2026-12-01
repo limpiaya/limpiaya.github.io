@@ -1,9 +1,91 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import catalog from '../data/services.json';
 
 const phone = '573202500887';
 const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 const filters = ['Todos', 'Hogares y empresas', 'Empresas', 'Mantenimiento'];
+
+function GoogleSignIn() {
+  const buttonRef = useRef(null);
+  const credentialRef = useRef('');
+  const [account, setAccount] = useState(null);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (!googleClientId || !apiBase || account || !buttonRef.current) return undefined;
+    let cancelled = false;
+    const initialize = () => {
+      if (cancelled || !buttonRef.current || !window.google?.accounts?.id) return;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: async ({ credential }) => {
+          setMessage('Verificando tu cuenta…');
+          try {
+            const response = await fetch(`${apiBase}/v1/auth/google`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.detail || 'No se pudo iniciar sesión.');
+            credentialRef.current = credential;
+            setAccount(data);
+            setMessage('');
+          } catch (error) {
+            setMessage(error.message || 'No se pudo conectar con la API.');
+          }
+        },
+        auto_select: false,
+      });
+      window.google.accounts.id.renderButton(buttonRef.current, {
+        type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
+        text: 'signin_with', logo_alignment: 'left', width: 260,
+      });
+    };
+
+    const existingScript = document.querySelector('script[data-google-identity]');
+    if (window.google?.accounts?.id) initialize();
+    else if (existingScript) existingScript.addEventListener('load', initialize, { once: true });
+    else {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.dataset.googleIdentity = 'true';
+      script.addEventListener('load', initialize, { once: true });
+      script.addEventListener('error', () => setMessage('No se pudo cargar el inicio de sesión de Google.'), { once: true });
+      document.head.appendChild(script);
+    }
+    return () => { cancelled = true; };
+  }, [account]);
+
+  if (!googleClientId || !apiBase) return null;
+  async function removeAccount() {
+    if (!window.confirm('¿Quieres eliminar tu cuenta de cliente de Limpiaya?')) return;
+    setMessage('Eliminando tu cuenta…');
+    try {
+      const response = await fetch(`${apiBase}/v1/auth/google`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${credentialRef.current}` },
+      });
+      if (!response.ok) throw new Error('No se pudo eliminar la cuenta. Escríbenos para recibir ayuda.');
+      credentialRef.current = '';
+      setAccount(null);
+      setMessage('La cuenta se eliminó.');
+    } catch (error) {
+      setMessage(error.message || 'No se pudo conectar con la API.');
+    }
+  }
+  return <div className="customer-login" aria-live="polite">
+    {account ? <div className="account-summary"><span>Sesión iniciada como <strong>{account.name}</strong></span><div><button type="button" onClick={() => { credentialRef.current = ''; setAccount(null); setMessage(''); window.google?.accounts?.id?.disableAutoSelect(); }}>Cerrar sesión</button><button type="button" className="delete-account" onClick={removeAccount}>Eliminar cuenta</button></div></div> : <>
+      <div><strong>¿Ya eres cliente?</strong><span>Accede de forma segura con tu cuenta de Google.</span></div>
+      <div ref={buttonRef} className="google-signin-button" />
+    </>}
+    {message && <p className="login-message" role="status">{message}</p>}
+    <a className="login-privacy" href="/privacidad.html">Consulta el aviso de privacidad.</a>
+  </div>;
+}
 
 function Icon({ name, size = 20, className = '' }) {
   const paths = {
@@ -147,7 +229,7 @@ function App() {
 
       <section className="contact-section section" id="contacto">
         <div className="shell contact-grid">
-          <div className="contact-copy"><p className="eyebrow">Hablemos de tu espacio</p><h2>Una cotización,<br /><span>sin complicaciones.</span></h2><p>Cuéntanos qué necesitas. Te ayudamos a encontrar la solución adecuada y coordinamos la atención contigo.</p><div className="contact-methods"><a href="tel:+573202500887"><span className="method-icon"><Icon name="phone" /></span><span><small>Llámanos</small><strong>+57 320 250 0887</strong></span></a><a href="mailto:limpiaya.servicio@gmail.com"><span className="method-icon"><Icon name="arrow" /></span><span><small>Escríbenos</small><strong>limpiaya.servicio@gmail.com</strong></span></a></div><WhatsAppLink className="contact-whatsapp"><Icon name="whatsapp" size={21} /> También atendemos por WhatsApp <Icon name="arrow" size={17} /></WhatsAppLink></div>
+          <div className="contact-copy"><p className="eyebrow">Hablemos de tu espacio</p><h2>Una cotización,<br /><span>sin complicaciones.</span></h2><p>Cuéntanos qué necesitas. Te ayudamos a encontrar la solución adecuada y coordinamos la atención contigo.</p><div className="contact-methods"><a href="tel:+573202500887"><span className="method-icon"><Icon name="phone" /></span><span><small>Llámanos</small><strong>+57 320 250 0887</strong></span></a><a href="mailto:limpiaya.servicio@gmail.com"><span className="method-icon"><Icon name="arrow" /></span><span><small>Escríbenos</small><strong>limpiaya.servicio@gmail.com</strong></span></a></div><WhatsAppLink className="contact-whatsapp"><Icon name="whatsapp" size={21} /> También atendemos por WhatsApp <Icon name="arrow" size={17} /></WhatsAppLink><GoogleSignIn /></div>
           <form className="inquiry-form" onSubmit={submitInquiry}>
             <div className="form-heading"><span>01 / Cuéntanos</span><h3>Solicita tu cotización</h3><p>Te contactaremos para entender mejor el servicio.</p></div>
             <div className="form-grid">
@@ -169,8 +251,8 @@ function App() {
     </main>
 
     <footer className="site-footer" id="privacidad">
-      <div className="shell footer-main"><div className="footer-brand"><img src="/limpiaya-logo.webp" width="144" height="44" alt="Limpiaya" /><p>Hacemos que cuidar tus espacios sea más sencillo.</p></div><div className="footer-links"><span>Estamos en</span><strong>Ibagué, Tolima · Colombia</strong><a href="https://www.google.com/maps/search/?api=1&query=Ibagu%C3%A9%2C%20Tolima%2C%20Colombia" target="_blank" rel="noopener noreferrer">Abrir mapa <Icon name="arrow" size={15} /></a></div><div className="footer-links"><span>Contacto</span><a href="tel:+573202500887">+57 320 250 0887</a><a href="mailto:limpiaya.servicio@gmail.com">limpiaya.servicio@gmail.com</a></div></div>
-      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Limpiaya. Todos los derechos reservados.</span><span>Tu información solo se usa para atender tu solicitud de servicio.</span></div>
+      <div className="shell footer-main"><div className="footer-brand"><img src="/limpiaya-logo.webp" width="144" height="44" alt="Limpiaya" /><p>Hacemos que cuidar tus espacios sea más sencillo.</p></div><div className="footer-links"><span>Estamos en</span><strong>Ibagué, Tolima · Colombia</strong><a href="https://www.google.com/maps/search/?api=1&query=Ibagu%C3%A9%2C%20Tolima%2C%20Colombia" target="_blank" rel="noopener noreferrer">Abrir mapa <Icon name="arrow" size={15} /></a></div><div className="footer-links"><span>Contacto</span><a href="tel:+573202500887">+57 320 250 0887</a><a href="mailto:limpiaya.servicio@gmail.com">limpiaya.servicio@gmail.com</a><a href="/privacidad.html">Aviso de privacidad</a></div></div>
+      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Limpiaya. Todos los derechos reservados.</span><span>Tu información se usa para gestionar tu solicitud y cuenta.</span></div>
     </footer>
     <WhatsAppLink className="floating-whatsapp" aria-label="Escríbenos por WhatsApp"><Icon name="whatsapp" size={24} /><span>Escríbenos</span></WhatsAppLink>
   </>;

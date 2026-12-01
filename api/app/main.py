@@ -10,14 +10,17 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from google.auth.exceptions import GoogleAuthError
+from google.auth.transport.requests import Request as GoogleRequest
+from google.oauth2 import id_token
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from .config import settings
 from .database import Base, SessionLocal, engine, get_session
-from .models import Customer, Inquiry, Service
-from .schemas import CustomerRead, InquiryCreate, InquiryRead, ServiceBase, ServiceCreate, ServiceRead
+from .models import Customer, CustomerAccount, Inquiry, Service
+from .schemas import CustomerAccountRead, CustomerRead, GoogleTokenRequest, InquiryCreate, InquiryRead, ServiceBase, ServiceCreate, ServiceRead
 
 _bearer = HTTPBearer(auto_error=False)
 _rate_lock = threading.Lock()
@@ -142,6 +145,54 @@ def create_inquiry(payload: InquiryCreate, request: Request, session: Session = 
     session.add(inquiry)
     session.commit()
     return {"status": "received", "inquiry_id": inquiry.id}
+
+
+@app.post("/v1/auth/google", response_model=CustomerAccountRead, tags=["auth"])
+def sign_in_with_google(payload: GoogleTokenRequest, request: Request, session: Session = Depends(get_session)):
+    if not settings.google_client_id:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="El inicio de sesión con Google aún no está configurado")
+    enforce_inquiry_rate_limit(request)
+    try:
+        identity = id_token.verify_oauth2_token(payload.credential, GoogleRequest(), settings.google_client_id)
+    except (ValueError, GoogleAuthError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No se pudo verificar la sesión de Google") from None
+
+    email = identity.get("email")
+    subject = identity.get("sub")
+    if not subject or not email or identity.get("email_verified") is not True:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Google no confirmó el correo de esta cuenta")
+
+    account = session.scalar(select(CustomerAccount).where(CustomerAccount.google_subject == subject))
+    if account is None:
+        account = CustomerAccount(google_subject=subject, email=email, name=identity.get("name") or email)
+        session.add(account)
+    else:
+        account.email = email
+        account.name = identity.get("name") or email
+        account.last_login_at = datetime.now(timezone.utc)
+    session.commit()
+    session.refresh(account)
+    return CustomerAccountRead(id=account.id, email=account.email, name=account.name)
+
+
+@app.delete("/v1/auth/google", status_code=status.HTTP_204_NO_CONTENT, tags=["auth"])
+def delete_google_account(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    session: Session = Depends(get_session),
+):
+    if not settings.google_client_id:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="El inicio de sesión con Google aún no está configurado")
+    enforce_inquiry_rate_limit(request)
+    try:
+        identity = id_token.verify_oauth2_token(credentials.credentials if credentials else "", GoogleRequest(), settings.google_client_id)
+    except (ValueError, GoogleAuthError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No se pudo verificar la sesión de Google") from None
+    account = session.scalar(select(CustomerAccount).where(CustomerAccount.google_subject == identity.get("sub")))
+    if account is not None:
+        session.delete(account)
+        session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.get("/v1/admin/inquiries", response_model=list[InquiryRead], dependencies=[Depends(require_admin)], tags=["admin"])

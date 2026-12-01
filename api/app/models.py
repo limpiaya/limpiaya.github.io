@@ -40,6 +40,18 @@ class Customer(Base):
     inquiries: Mapped[list["Inquiry"]] = relationship(back_populates="customer", cascade="all, delete-orphan")
 
 
+class CustomerAccount(Base):
+    __tablename__ = "customer_accounts"
+    __table_args__ = (Index("ix_customer_accounts_created_at", "created_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    google_subject: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    email: Mapped[str] = mapped_column(String(254), index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    last_login_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+
 class Inquiry(Base):
     __tablename__ = "inquiries"
     __table_args__ = (Index("ix_inquiries_created_at", "created_at"),)
