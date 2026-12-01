@@ -78,6 +78,28 @@ class InquiryStatusUpdate(BaseModel):
     status: Literal["new", "contacted", "quoted", "closed"]
 
 
+class InquiryAdminUpdate(BaseModel):
+    status: Literal["new", "contacted", "quoted", "closed"] | None = None
+    customer_name: Annotated[str, Field(min_length=2, max_length=100, strip_whitespace=True)] | None = None
+    phone: Annotated[str, Field(min_length=7, max_length=25, strip_whitespace=True)] | None = None
+    email: EmailStr | None = None
+    city: Annotated[str, Field(min_length=2, max_length=80, strip_whitespace=True)] | None = None
+    service_id: Annotated[str, Field(min_length=2, max_length=60)] | None = None
+    message: Annotated[str, Field(max_length=1000, strip_whitespace=True)] | None = None
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str | None) -> str | None:
+        if value is not None and (not re.fullmatch(r"\+?[0-9 ().-]{7,25}", value) or not 7 <= len(re.sub(r"\D", "", value)) <= 15):
+            raise ValueError("Escribe un teléfono válido")
+        return value
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def empty_email_is_none(cls, value):
+        return value or None
+
+
 class GoogleTokenRequest(BaseModel):
     credential: Annotated[str, Field(min_length=100, max_length=8192)]
 
