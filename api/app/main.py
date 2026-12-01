@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session, joinedload
 from .config import settings
 from .database import Base, SessionLocal, engine, get_session
 from .models import AdminLoginCode, Customer, CustomerAccount, Inquiry, Product, Service
-from .schemas import AdminCodeRequest, AdminCodeVerify, AdminSessionRead, CustomerAccountRead, CustomerRead, GoogleTokenRequest, InquiryCreate, InquiryRead, InquiryStatusUpdate, ProductBase, ProductCreate, ProductRead, ServiceBase, ServiceCreate, ServiceRead
+from .schemas import AdminCodeRequest, AdminCodeVerify, AdminSessionRead, CustomerAccountRead, CustomerRead, GoogleTokenRequest, InquiryAdminUpdate, InquiryCreate, InquiryRead, ProductBase, ProductCreate, ProductRead, ServiceBase, ServiceCreate, ServiceRead
 
 _bearer = HTTPBearer(auto_error=False)
 _rate_lock = threading.Lock()
@@ -352,14 +352,32 @@ def list_inquiries(
 
 
 @app.patch("/v1/admin/inquiries/{inquiry_id}", response_model=InquiryRead, dependencies=[Depends(require_admin)], tags=["admin"])
-def update_inquiry_status(inquiry_id: int, payload: InquiryStatusUpdate, session: Session = Depends(get_session)):
+def update_inquiry(inquiry_id: int, payload: InquiryAdminUpdate, session: Session = Depends(get_session)):
     inquiry = session.scalar(
         select(Inquiry).options(joinedload(Inquiry.customer), joinedload(Inquiry.service)).where(Inquiry.id == inquiry_id)
     )
     if inquiry is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Solicitud no encontrada")
-    inquiry.status = payload.status
-    session.commit()
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Indica al menos un cambio")
+    if "status" in changes and changes["status"] is not None:
+        inquiry.status = changes["status"]
+    for field in ("customer_name", "phone", "email", "city"):
+        if field in changes:
+            setattr(inquiry.customer, {"customer_name": "name"}.get(field, field), changes[field])
+    if "service_id" in changes and changes["service_id"] is not None:
+        service = session.get(Service, changes["service_id"])
+        if service is None:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="El servicio seleccionado no existe")
+        inquiry.service_id = service.id
+    if "message" in changes:
+        inquiry.message = changes["message"]
+    try:
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Ese teléfono ya está asociado a otro cliente") from error
     session.refresh(inquiry)
     return InquiryRead(
         id=inquiry.id,
