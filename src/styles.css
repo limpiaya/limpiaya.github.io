@@ -717,3 +717,12 @@ body { color: #211532; background: #fbf9ff; }
   .admin-inquiry-form { grid-template-columns: 1fr; }
   .admin-inquiry-wide, .admin-inquiry-consent { grid-column: 1; }
 }
+
+/* Identidad reconocible en todos los enlaces que abren WhatsApp. */
+.whatsapp-link.header-cta { color: #fff; background: #25d366; box-shadow: 0 9px 24px rgb(37 211 102 / 22%); }
+.whatsapp-link.header-cta:hover { background: #1da851; box-shadow: 0 14px 30px rgb(29 168 81 / 28%); }
+.whatsapp-link.contact-whatsapp, .whatsapp-link.text-link { color: #128c54; }
+.whatsapp-link.contact-whatsapp:hover, .whatsapp-link.text-link:hover { color: #08783f; }
+.whatsapp-link.floating-whatsapp { color: #fff; background: #25d366; box-shadow: 0 12px 34px rgb(37 211 102 / 30%); }
+.whatsapp-link.floating-whatsapp:hover { background: #1da851; box-shadow: 0 16px 38px rgb(29 168 81 / 36%); }
+.form-result a.whatsapp-link { color: #08783f; }
