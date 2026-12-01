@@ -1,36 +1,35 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("tiktok-container");
+  if (!container) return;
 
-  const response = await fetch("/data/videos.json");
-  const data = await response.json();
+  try {
+    const response = await fetch("/data/videos.json");
+    if (!response.ok) throw new Error("No fue posible cargar los videos");
+    const data = await response.json();
 
-  const redirectUrl = data.redirectUrl;
-
-  data.videos.forEach(video => {
-    const wrapper = document.createElement("div");
-    wrapper.className = "video-slide";
-
-    wrapper.innerHTML = `
-      <iframe 
-        src="https://www.tiktok.com/embed/v2/${video.id}" 
-        class="tiktok-video"
-        allowfullscreen>
-      </iframe>
-    `;
-
-    container.appendChild(wrapper);
-  });
-
-  // Scroll estilo TikTok
-  container.addEventListener("scroll", () => {
-    const slides = document.querySelectorAll(".video-slide");
-    slides.forEach(slide => {
-      const rect = slide.getBoundingClientRect();
-      if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
-        setTimeout(() => {
-          window.location.href = redirectUrl;
-        }, 8000); // redirige después de 8 segundos viendo el video
-      }
-    });
-  });
+    data.videos
+      .filter((video) => /^\d{10,25}$/.test(String(video.id)))
+      .forEach((video, index) => {
+        const slide = document.createElement("div");
+        slide.className = "video-slide p-6";
+        slide.innerHTML = `<div class="w-full max-w-md rounded-2xl bg-gray-900 p-8 text-center text-white"><h2 class="mb-4 text-2xl font-bold">Conoce nuestros servicios</h2><p class="mb-6">Video ${index + 1}</p><button type="button" class="load-video rounded-full bg-secondary px-6 py-3 font-semibold">Reproducir video</button><p class="mt-4 text-sm text-gray-300">El video se carga desde TikTok solo cuando lo solicitas.</p></div>`;
+        slide.querySelector("button").addEventListener("click", (event) => {
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.tiktok.com/embed/v2/${video.id}`;
+          frame.title = `Video ${index + 1} de Limpiaya`;
+          frame.className = "tiktok-video";
+          frame.loading = "lazy";
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
+          frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-presentation");
+          frame.allowFullscreen = true;
+          event.currentTarget.replaceWith(frame);
+        });
+        container.appendChild(slide);
+      });
+  } catch (error) {
+    const message = document.createElement("p");
+    message.className = "p-8 text-center text-white";
+    message.textContent = "Por ahora no fue posible cargar los videos. Puedes conocer nuestros servicios en la sección anterior.";
+    container.appendChild(message);
+  }
 });

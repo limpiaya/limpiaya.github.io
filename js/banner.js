@@ -1,26 +1,27 @@
-document.addEventListener("DOMContentLoaded", function () {
-
+document.addEventListener("DOMContentLoaded", () => {
   const banner = document.getElementById("invasiveBanner");
-  const closeBtn = document.getElementById("closeBanner");
+  const closeButton = document.getElementById("closeBanner");
+  if (!banner || !closeButton) return;
 
-  // 🔥 Mostrar siempre al cargar la página
-  setTimeout(() => {
-    banner.classList.remove("opacity-0", "invisible");
-    banner.classList.add("opacity-100", "visible");
-  }, 700);
+  // El aviso no bloquea la navegación y solo reaparece en una sesión nueva.
+  if (sessionStorage.getItem("limpiaya-banner-closed")) return;
 
-  function closeBanner() {
+  const closeBanner = () => {
     banner.classList.remove("opacity-100", "visible");
     banner.classList.add("opacity-0", "invisible");
-  }
+    sessionStorage.setItem("limpiaya-banner-closed", "1");
+  };
 
-  closeBtn.addEventListener("click", closeBanner);
+  window.setTimeout(() => {
+    banner.classList.remove("opacity-0", "invisible");
+    banner.classList.add("opacity-100", "visible");
+  }, 7000);
 
-  // Cerrar si se hace click fuera del contenedor
-  banner.addEventListener("click", function (e) {
-    if (e.target === banner) {
-      closeBanner();
-    }
+  closeButton.addEventListener("click", closeBanner);
+  banner.addEventListener("click", (event) => {
+    if (event.target === banner) closeBanner();
   });
-
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && banner.classList.contains("visible")) closeBanner();
+  });
 });

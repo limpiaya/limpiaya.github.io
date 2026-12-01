@@ -11,6 +11,12 @@
     content="Limpiaya es una empresa de limpieza en Ibagué, Tolima. Servicios profesionales de limpieza, mantenimiento locativo, desinfección y control de plagas en el centro y norte del Tolima.">
 
   <meta name="theme-color" content="#4f6f7a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Limpiaya | Limpieza profesional en Ibagué">
+  <meta property="og:description" content="Servicios profesionales de limpieza y mantenimiento en Ibagué y el Tolima.">
+  <meta property="og:url" content="https://limpiaya.github.io/">
 
   <link rel="canonical" href="https://limpiaya.github.io/">
 
@@ -60,25 +66,25 @@
 <!-- Banner Invasivo -->
 <div 
   id="invasiveBanner"
-  class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[9999] opacity-0 invisible transition-all duration-500"
+  class="fixed bottom-4 right-4 z-[9999] w-[min(90vw,360px)] rounded-2xl bg-white p-3 shadow-2xl opacity-0 invisible transition-all duration-500"
 >
-  <div class="relative w-[90%] max-w-[1100px] animate-scaleIn">
+  <div class="relative animate-scaleIn">
 
     <!-- Botón Cerrar -->
-    <button 
+      <button type="button" aria-label="Cerrar aviso de vacantes"
       id="closeBanner"
-      class="absolute -top-4 -right-4 bg-white text-black w-11 h-11 rounded-full text-2xl font-bold shadow-xl hover:bg-red-500 hover:text-white hover:scale-110 transition-all duration-300"
+      class="absolute -top-3 -right-3 bg-white text-black w-10 h-10 rounded-full text-2xl font-bold shadow-xl hover:bg-red-500 hover:text-white transition-all duration-300"
     >
       &times;
     </button>
 
     <!-- Imagen -->
-    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfq00cE319x-CmzA7gm5eI0LBvRAiUsrOTakMOg6HZxfdHldQ/alreadyresponded" class="block">
-      <img 
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfq00cE319x-CmzA7gm5eI0LBvRAiUsrOTakMOg6HZxfdHldQ/alreadyresponded" class="block" target="_blank" rel="noopener noreferrer">
+      <img
         src="images/Trabaja con nosotros y transforma tu vida con pasion y dedicacion. Empieza HOY.png"
-        alt="Promoción Especial"
-        class="w-full h-auto rounded-2xl shadow-2xl object-cover"
-      />
+        alt="Vacantes de trabajo en Limpiaya"
+        class="w-full h-36 rounded-xl object-cover"
+        loading="lazy" decoding="async">
     </a>
 
   </div>
@@ -137,7 +143,7 @@
     <!-- Fondo dinámico tipo agua -->
     <div class="absolute inset-0 -z-10">
       <img src="https://images.unsplash.com/photo-1505764706515-aa95265c5abc?q=80&w=1600&auto=format&fit=crop"
-        class="w-full h-full object-cover opacity-20" alt="Fondo agua limpieza">
+        class="w-full h-full object-cover opacity-20" alt="Fondo agua limpieza" loading="lazy" decoding="async">
     </div>
 
     <h1 class="text-4xl md:text-6xl font-bold text-primary mb-6">
@@ -171,8 +177,8 @@
 
         <!-- 1 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300">
-          <img src="images/professional-cleaning-service-person-cleaning-office-window.jpg"
-            class="h-52 w-full object-cover">
+          <img src="images/professional-cleaning-service-person-cleaning-office-window.jpg" alt="Limpieza profesional de ventanas en una oficina"
+            class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Limpieza general</h3>
             <p>Oficinas, locales comerciales y viviendas.</p>
@@ -182,7 +188,7 @@
 
         <!-- 2 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/full-shot-people-cleaning-office.jpg" class="h-52 w-full object-cover">
+          <img src="images/full-shot-people-cleaning-office.jpg" alt="Equipo realizando limpieza profunda en una oficina" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Limpieza profunda</h3>
             <p>Pisos, paredes y techos.</p>
@@ -191,7 +197,7 @@
 
         <!-- 3 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/workers-cleaning-chairs-with-disinfectants-cinema.jpg" class="h-52 w-full object-cover">
+          <img src="images/workers-cleaning-chairs-with-disinfectants-cinema.jpg" alt="Lavado y desinfección de sillas" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Lavado y desinfección</h3>
             <p>Baños y cocinas.</p>
@@ -200,7 +206,7 @@
 
         <!-- 4 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/worker.jpg" class="h-52 w-full object-cover">
+          <img src="images/worker.jpg" alt="Personal de Limpiaya en servicio" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Vidrios y fachadas</h3>
             <p>Limpieza profesional en altura y exteriores.</p>
@@ -209,7 +215,7 @@
 
         <!-- 5 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/tiler-working-renovation-apartment.jpg" class="h-52 w-full object-cover">
+          <img src="images/tiler-working-renovation-apartment.jpg" alt="Trabajo de remodelación y limpieza post-construcción" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Post-construcción</h3>
             <p>Limpieza después de obras o remodelaciones.</p>
@@ -218,9 +224,9 @@
 
         <!-- 6 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img
+          <img alt="Personal con protección realizando desinfección"
             src="images/unrecognizable-person-white-protection-suit-disinfecting-public-areas-stop-spreading-highly-contagious-corona-virus.jpg"
-            class="h-52 w-full object-cover">
+            class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Desinfección y sanitización</h3>
             <p>Espacios empresariales y residenciales.</p>
@@ -229,7 +235,7 @@
 
         <!-- 7 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/mechanic-getting-rid-hvac-system-dirt.jpg" class="h-52 w-full object-cover">
+          <img src="images/mechanic-getting-rid-hvac-system-dirt.jpg" alt="Mantenimiento de sistemas de ventilación" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Mantenimiento eléctrico y sanitario</h3>
             <p>Preventivo y correctivo.</p>
@@ -238,7 +244,7 @@
 
         <!-- 8 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/man-painting-walls-yellow.jpg" class="h-52 w-full object-cover">
+          <img src="images/man-painting-walls-yellow.jpg" alt="Pintura de interiores" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Pintura interior y exterior</h3>
             <p>Acabados profesionales.</p>
@@ -247,7 +253,7 @@
 
         <!-- 9 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/full-shot-roofer-working-with-helmet.jpg" class="h-52 w-full object-cover">
+          <img src="images/full-shot-roofer-working-with-helmet.jpg" alt="Reparación de techos" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Reparaciones locativas</h3>
             <p>Paredes, techos y pisos.</p>
@@ -256,7 +262,7 @@
 
         <!-- 10 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/busy-man-using-weedwacker-garden.jpg" class="h-52 w-full object-cover">
+          <img src="images/busy-man-using-weedwacker-garden.jpg" alt="Mantenimiento y poda de zonas verdes" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Jardinería y poda</h3>
             <p>Mantenimiento de zonas verdes.</p>
@@ -265,7 +271,7 @@
 
         <!-- 11 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/electric-jigsaw-with-saw-wood-hands-carpenter.jpg" class="h-52 w-full object-cover">
+          <img src="images/electric-jigsaw-with-saw-wood-hands-carpenter.jpg" alt="Mantenimiento de maquinaria y herramientas" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Mantenimiento de maquinaria</h3>
             <p>Equipos de limpieza industrial.</p>
@@ -274,7 +280,7 @@
 
         <!-- 12 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/people-doing-community-service-by-collecting-trash.jpg" class="h-52 w-full object-cover">
+          <img src="images/people-doing-community-service-by-collecting-trash.jpg" alt="Recolección de residuos y escombros" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Recolección de escombros</h3>
             <p>Transporte y disposición final.</p>
@@ -283,7 +289,7 @@
 
         <!-- 13 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/man-collecting-plastic-garbage-polluted-park.jpg" class="h-52 w-full object-cover">
+          <img src="images/man-collecting-plastic-garbage-polluted-park.jpg" alt="Gestión responsable de residuos" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Gestión de residuos</h3>
             <p>Clasificación y disposición adecuada.</p>
@@ -292,7 +298,7 @@
 
         <!-- 14 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/Guadanadora-545RX.jpg" class="h-52 w-full object-cover">
+          <img src="images/Guadanadora-545RX.jpg" alt="Limpieza de terrenos con guadaña" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Limpieza de terrenos</h3>
             <p>Lotes baldíos y espacios abiertos.</p>
@@ -301,8 +307,8 @@
 
         <!-- 15 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="https://images.unsplash.com/photo-1583947215259-38e31be8751f?q=80&w=800&auto=format&fit=crop"
-            class="h-52 w-full object-cover">
+          <img src="https://images.unsplash.com/photo-1583947215259-38e31be8751f?q=80&w=800&auto=format&fit=crop" alt="Productos de limpieza profesional"
+            class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Suministro de productos</h3>
             <p>Aseo y limpieza industrial.</p>
@@ -311,7 +317,7 @@
 
         <!-- 16 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/ALWAYS-CLEAN-COLOMBIA-Lavado-de-Tanques-3.jpeg" class="h-52 w-full object-cover">
+          <img src="images/ALWAYS-CLEAN-COLOMBIA-Lavado-de-Tanques-3.jpeg" alt="Lavado y desinfección de tanques de agua" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Limpieza de tanques</h3>
             <p>Mantenimiento y desinfección de tanques de agua.</p>
@@ -320,7 +326,7 @@
 
         <!-- 17 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/Control_Plagas2.webp" class="h-52 w-full object-cover">
+          <img src="images/Control_Plagas2.webp" alt="Servicio profesional de control de plagas" class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Control de plagas</h3>
             <p>Tratamientos profesionales certificados.</p>
@@ -329,8 +335,8 @@
 
         <!-- 18 -->
         <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition">
-          <img src="images/Como-prolongar-la-vida-util-de-tus-muebles-con-una-limpieza-adecuada.webp"
-            class="h-52 w-full object-cover">
+          <img src="images/Como-prolongar-la-vida-util-de-tus-muebles-con-una-limpieza-adecuada.webp" alt="Lavado de alfombras y muebles"
+            class="h-52 w-full object-cover" loading="lazy" decoding="async">
           <div class="p-6">
             <h3 class="font-bold text-lg text-primary mb-2">Lavado de alfombras y muebles</h3>
             <p>Limpieza profunda y desinfección.</p>
@@ -344,9 +350,7 @@
     <!-- Videos de tictok -->
   <section id="videos" class="relative h-screen overflow-hidden bg-black">
 
-    <div id="tiktok-container" class="h-full overflow-y-scroll snap-y snap-mandatory scroll-smooth">
-
-    </div>
+    <div id="tiktok-container" class="h-full overflow-y-scroll snap-y snap-mandatory scroll-smooth" aria-label="Videos de nuestros servicios"></div>
 
   </section>
 
@@ -355,8 +359,8 @@
   <section class="bg-primary text-white py-20 text-center relative">
 
     <div class="absolute inset-0 opacity-10">
-      <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=1600&auto=format&fit=crop"
-        class="w-full h-full object-cover">
+      <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=1600&auto=format&fit=crop" alt="Edificios en la zona de cobertura"
+        class="w-full h-full object-cover" loading="lazy" decoding="async">
     </div>
 
     <div class="relative">
@@ -365,6 +369,7 @@
         Atendemos en Ibagué y municipios del centro y norte del Tolima:
         Líbano, Armero Guayabal, Lirida, Santa isabel, Venadillo, Anzoategui, Alvarado y El Espinal.
       </p>
+      <a class="mt-6 inline-block rounded-full bg-white px-6 py-3 font-semibold text-primary" href="https://www.google.com/maps/search/?api=1&amp;query=Ibagu%C3%A9%2C%20Tolima%2C%20Colombia" target="_blank" rel="noopener noreferrer">Ver Ibagué en Google Maps</a>
     </div>
 
   </section>
@@ -374,12 +379,12 @@
     <h2 class="text-4xl font-bold mb-4">Solicita tu Cotización</h2>
     <p class="mb-8 text-lg">Contáctanos hoy mismo</p>
 
-    <p class="text-xl font-bold">+57 3202500887</p>
+    <p class="text-xl font-bold"><a href="tel:+573202500887">+57 320 250 0887</a></p>
     <p class="mb-8">limpiaya.servicio@gmail.com</p>
 
     <!-- Botón WhatsApp con logo original -->
     <a href="https://wa.me/573202500887?text=Hola,%20quiero%20solicitar%20una%20cotización%20para%20sus%20servicios"
-      target="_blank"
+      target="_blank" rel="noopener noreferrer"
       class="inline-flex items-center gap-3 bg-green-500 hover:bg-green-600 text-white font-semibold px-8 py-4 rounded-2xl shadow-lg transition transform hover:scale-105">
 
       <!-- Logo WhatsApp SVG -->
@@ -399,10 +404,14 @@
   </footer>
 
   <!-- PWA -->
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"LocalBusiness","name":"Limpiaya","url":"https://limpiaya.github.io/","image":"https://limpiaya.github.io/LIMPIAYA3.png","telephone":"+573202500887","email":"limpiaya.servicio@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Ibagué","addressRegion":"Tolima","addressCountry":"CO"},"areaServed":["Ibagué","Tolima"],"description":"Servicios profesionales de limpieza y mantenimiento en Ibagué y el Tolima."}
+  </script>
+  <noscript><p class="p-4 text-center">Limpiaya ofrece servicios de limpieza en Ibagué y el Tolima. Llámanos al +57 320 250 0887.</p></noscript>
   <script>
-   /* if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js')
-    }*/
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
   </script>
 
   <script src="/js/videos.js"></script>
