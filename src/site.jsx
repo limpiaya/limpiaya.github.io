@@ -125,6 +125,29 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const targets = 'main > section, .trust-row, .service-card, .product-card';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      document.querySelectorAll(targets).forEach((node) => node.classList.add('is-visible'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+    const observeNewNodes = () => document.querySelectorAll(targets).forEach((node) => {
+      if (!node.classList.contains('is-visible')) observer.observe(node);
+    });
+    observeNewNodes();
+    const mutations = new MutationObserver(observeNewNodes);
+    mutations.observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+    return () => { observer.disconnect(); mutations.disconnect(); };
+  }, [showAdmin]);
+
+  useEffect(() => {
     if (!apiBase) return;
     const controller = new AbortController();
     fetch(`${apiBase}/v1/services`, { signal: controller.signal })
