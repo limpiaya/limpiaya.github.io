@@ -1,0 +1,20 @@
+[
+  {"id":"limpieza-general","name":"Limpieza general","category":"Hogares y empresas","image":"/images/limpieza-general.webp","description":"Aseo periódico para viviendas, oficinas y locales comerciales."},
+  {"id":"limpieza-profunda","name":"Limpieza profunda","category":"Hogares y empresas","image":"/images/limpieza-profunda.webp","description":"Limpieza detallada de pisos, paredes, techos y zonas de difícil acceso."},
+  {"id":"lavado-desinfeccion","name":"Lavado y desinfección","category":"Hogares y empresas","image":"/images/lavado-desinfeccion.webp","description":"Lavado y desinfección de baños, cocinas, muebles y superficies."},
+  {"id":"vidrios-fachadas","name":"Vidrios y fachadas","category":"Empresas","image":"/images/vidrios-fachadas.webp","description":"Limpieza de ventanas y fachadas para espacios residenciales y comerciales."},
+  {"id":"post-construccion","name":"Limpieza post-obra","category":"Mantenimiento","image":"/images/post-construccion.webp","description":"Retiro de polvo y residuos después de una obra o remodelación."},
+  {"id":"desinfeccion","name":"Desinfección de espacios","category":"Empresas","image":"/images/desinfeccion.webp","description":"Tratamientos de desinfección para espacios residenciales y empresariales."},
+  {"id":"mantenimiento","name":"Mantenimiento eléctrico y sanitario","category":"Mantenimiento","image":"/images/mantenimiento.webp","description":"Mantenimiento preventivo y correctivo de instalaciones."},
+  {"id":"pintura","name":"Pintura interior y exterior","category":"Mantenimiento","image":"/images/pintura.webp","description":"Renovación de superficies con acabados para hogares y negocios."},
+  {"id":"reparaciones","name":"Reparaciones locativas","category":"Mantenimiento","image":"/images/reparaciones.webp","description":"Arreglos y adecuaciones de paredes, techos y pisos."},
+  {"id":"jardineria","name":"Jardinería y poda","category":"Mantenimiento","image":"/images/jardineria.webp","description":"Cuidado de zonas verdes, poda y limpieza de jardines."},
+  {"id":"maquinaria","name":"Mantenimiento de maquinaria","category":"Empresas","image":"/images/maquinaria.webp","description":"Mantenimiento de equipos de limpieza y maquinaria industrial."},
+  {"id":"escombros","name":"Recolección de escombros","category":"Mantenimiento","image":"/images/escombros.webp","description":"Retiro y transporte de escombros de obras y remodelaciones."},
+  {"id":"residuos","name":"Gestión de residuos","category":"Empresas","image":"/images/residuos.webp","description":"Apoyo en clasificación y disposición responsable de residuos."},
+  {"id":"terrenos","name":"Limpieza de terrenos","category":"Mantenimiento","image":"/images/terrenos.webp","description":"Limpieza y mantenimiento de lotes y espacios abiertos."},
+  {"id":"productos","name":"Suministro de productos","category":"Empresas","image":"/images/limpieza-general.webp","description":"Productos de aseo y limpieza para empresas y espacios de trabajo."},
+  {"id":"tanques","name":"Lavado de tanques","category":"Hogares y empresas","image":"/images/tanques.webp","description":"Lavado y desinfección de tanques de almacenamiento de agua."},
+  {"id":"plagas","name":"Control de plagas","category":"Hogares y empresas","image":"/images/plagas.webp","description":"Control preventivo y correctivo de plagas en espacios residenciales y comerciales."},
+  {"id":"muebles","name":"Lavado de alfombras y muebles","category":"Hogares y empresas","image":"/images/muebles.webp","description":"Limpieza profunda de tapicería, alfombras y muebles."}
+]
