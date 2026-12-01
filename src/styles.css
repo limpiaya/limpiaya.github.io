@@ -671,3 +671,39 @@ main > section, .trust-row, .service-card, .product-card { opacity: 1; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   main > section, .trust-row, .service-card, .product-card { opacity: 1 !important; transform: none !important; }
 }
+
+/* Herramientas de catálogo y edición de solicitudes del panel. */
+.admin-catalog-toolbar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin: 0 0 14px; }
+.admin-catalog-toolbar .admin-search { flex: 1 1 260px; max-width: 430px; }
+.admin-catalog-toolbar select { min-height: 36px; max-width: 190px; padding: 0 10px; border: 1px solid #e7dff0; border-radius: 9px; color: #554369; background: white; font: inherit; font-size: 10px; }
+.admin-catalog-toolbar .admin-count-pill { margin-left: auto; }
+.admin-publish-action { color: #4c6e1c !important; border-color: #dce9ba !important; background: #f7fbe9 !important; }
+.admin-inquiry-action { padding: 7px 10px; border: 1px solid #e5dcef; border-radius: 8px; color: #6231c6; background: #fff; cursor: pointer; font-size: 9px; font-weight: 750; white-space: nowrap; transition: background .2s, transform .2s; }
+.admin-inquiry-action:hover { transform: translateY(-1px); background: #f4effb; }
+.admin-table { min-width: 840px; }
+.admin-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: rgb(25 12 43 / 54%); backdrop-filter: blur(5px); animation: dashboard-arrive .18s ease both; }
+.admin-inquiry-modal { width: min(100%, 720px); max-height: min(90vh, 900px); overflow-y: auto; border: 1px solid #ebe3f3; border-radius: 18px; background: #fff; box-shadow: 0 28px 90px rgb(22 9 40 / 30%); }
+.admin-inquiry-modal .admin-panel-heading { position: sticky; top: 0; z-index: 1; padding: 18px 22px; background: rgb(255 255 255 / 94%); backdrop-filter: blur(12px); }
+.admin-inquiry-modal .admin-panel-heading h2 { margin: 6px 0 0; color: #32145f; font-size: 19px; }
+.admin-inquiry-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 20px 22px 22px; }
+.admin-inquiry-form label { display: grid; gap: 6px; color: #554369; font-size: 10px; font-weight: 750; }
+.admin-inquiry-form input, .admin-inquiry-form select, .admin-inquiry-form textarea { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #e5dcef; border-radius: 9px; outline-color: #9c79da; color: #35204d; background: #fcfbfe; font: inherit; font-size: 11px; }
+.admin-inquiry-form input, .admin-inquiry-form select { min-height: 39px; }
+.admin-inquiry-form textarea { resize: vertical; line-height: 1.5; }
+.admin-inquiry-wide { grid-column: 1 / -1; }
+.admin-inquiry-consent { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: 8px; color: #746585; background: #f7f3fc; font-size: 9px; }
+@media (max-width: 720px) {
+  .admin-catalog-toolbar { align-items: stretch; }
+  .admin-catalog-toolbar .admin-search { flex-basis: 100%; max-width: none; }
+  .admin-catalog-toolbar select { flex: 1; max-width: none; min-width: 0; }
+  .admin-catalog-toolbar .admin-count-pill { margin-left: 0; }
+  .admin-table { min-width: 850px; }
+  .admin-modal-backdrop { align-items: end; padding: 8px; }
+  .admin-inquiry-modal { max-height: 92vh; border-radius: 18px 18px 12px 12px; }
+  .admin-inquiry-form { gap: 11px; padding: 16px; }
+  .admin-inquiry-modal .admin-panel-heading { padding: 15px 16px; }
+}
+@media (max-width: 430px) {
+  .admin-inquiry-form { grid-template-columns: 1fr; }
+  .admin-inquiry-wide, .admin-inquiry-consent { grid-column: 1; }
+}
