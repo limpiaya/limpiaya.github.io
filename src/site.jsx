@@ -105,7 +105,7 @@ function Icon({ name, size = 20, className = '' }) {
 }
 
 function WhatsAppLink({ children, className = '', message = 'Hola, quiero solicitar una cotización para un servicio de limpieza.', ...props }) {
-  return <a {...props} className={className} href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">{children}</a>;
+  return <a {...props} className={`whatsapp-link ${className}`} href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
 function App() {
@@ -288,7 +288,7 @@ function App() {
               <label className="consent field-full"><input type="checkbox" name="consent" required /><span>Autorizo el uso de mis datos para responder esta solicitud. <a href="#privacidad">Conoce cómo los cuidamos.</a></span></label>
             </div>
             <button className="button button-primary submit-button" type="submit" disabled={sending}>{sending ? 'Enviando…' : 'Enviar solicitud'} <Icon name="arrow" size={18} /></button>
-            {result && <div className={`form-result ${result.type}`} role={result.type === 'success' ? 'status' : 'alert'}>{result.text}{result.href && <a href={result.href} target="_blank" rel="noopener noreferrer">Abrir WhatsApp <Icon name="arrow" size={16} /></a>}</div>}
+            {result && <div className={`form-result ${result.type}`} role={result.type === 'success' ? 'status' : 'alert'}>{result.text}{result.href && <a className="whatsapp-link" href={result.href} target="_blank" rel="noopener noreferrer">Abrir WhatsApp <Icon name="arrow" size={16} /></a>}</div>}
             <p className="form-privacy"><Icon name="shield" size={15} /> Tus datos se usan solo para atender esta solicitud.</p>
           </form>
         </div>
