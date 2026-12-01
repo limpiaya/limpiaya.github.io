@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import catalog from '../data/services.json';
+import AdminPortal from './admin.jsx';
 
 const phone = '573202500887';
 const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
@@ -108,12 +109,20 @@ function WhatsAppLink({ children, className = '', message = 'Hola, quiero solici
 }
 
 function App() {
+  const [showAdmin, setShowAdmin] = useState(() => window.location.hash === '#admin');
   const [services, setServices] = useState(catalog);
+  const [products, setProducts] = useState([]);
   const [filter, setFilter] = useState('Todos');
   const [menuOpen, setMenuOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState(null);
   const [chosenService, setChosenService] = useState('');
+
+  useEffect(() => {
+    const handleHashChange = () => setShowAdmin(window.location.hash === '#admin');
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   useEffect(() => {
     if (!apiBase) return;
@@ -122,10 +131,16 @@ function App() {
       .then((response) => response.ok ? response.json() : Promise.reject())
       .then((data) => { if (Array.isArray(data) && data.length) setServices(data); })
       .catch(() => {});
+    fetch(`${apiBase}/v1/products`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((data) => { if (Array.isArray(data)) setProducts(data); })
+      .catch(() => {});
     return () => controller.abort();
   }, []);
 
   const shownServices = useMemo(() => filter === 'Todos' ? services : services.filter((item) => item.category === filter), [services, filter]);
+
+  if (showAdmin) return <AdminPortal />;
 
   async function submitInquiry(event) {
     event.preventDefault();
@@ -220,6 +235,13 @@ function App() {
         </div>
       </section>
 
+      <section className="products-section section" id="productos">
+        <div className="shell">
+          <div className="section-heading"><div><p className="eyebrow">Tienda Limpiaya</p><h2>Productos para <span>cuidar tus espacios.</span></h2></div><p>Productos elaborados y seleccionados por Limpiaya para la limpieza y el mantenimiento.</p></div>
+          {products.length ? <div className="product-grid">{products.map((product) => <article className="product-card" key={product.id}><div className="product-image"><img src={product.image} alt={product.name} loading="lazy" decoding="async" /></div><div><span className="service-category">{product.kind === 'elaborado' ? 'ELABORADO POR LIMPIAYA' : 'DISTRIBUIDO POR LIMPIAYA'} · {product.category}</span><h3>{product.name}</h3><p>{product.description}</p>{product.price != null && <strong>${Number(product.price).toLocaleString('es-CO')} COP</strong>}<WhatsAppLink className="service-link" message={`Hola, quisiera información sobre ${product.name}.`}>Consultar producto <Icon name="arrow" size={17} /></WhatsAppLink></div></article>)}</div> : <div className="products-empty"><strong>Muy pronto encontrarás aquí el catálogo Limpiaya.</strong><span>Estamos preparando nuestros productos elaborados y distribuidos.</span></div>}
+        </div>
+      </section>
+
       <section className="coverage-section section" id="cobertura">
         <div className="shell coverage-grid">
           <div className="coverage-copy"><p className="eyebrow eyebrow-light">Cerca de ti</p><h2>De Ibagué para<br /><span>todo el Tolima.</span></h2><p>Atendemos hogares, comercios y empresas en Ibagué y municipios del centro y norte del Tolima.</p><div className="coverage-tags"><span>Ibagué</span><span>Líbano</span><span>Armero Guayabal</span><span>Venadillo</span><span>Alvarado</span><span>El Espinal</span><span>Y más municipios</span></div><a className="button button-white" href="https://www.google.com/maps/search/?api=1&query=Ibagu%C3%A9%2C%20Tolima%2C%20Colombia" target="_blank" rel="noopener noreferrer">Ver zona en Google Maps <Icon name="arrow" size={18} /></a></div>
@@ -251,7 +273,7 @@ function App() {
     </main>
 
     <footer className="site-footer" id="privacidad">
-      <div className="shell footer-main"><div className="footer-brand"><img src="/limpiaya-logo.webp" width="144" height="44" alt="Limpiaya" /><p>Hacemos que cuidar tus espacios sea más sencillo.</p></div><div className="footer-links"><span>Estamos en</span><strong>Ibagué, Tolima · Colombia</strong><a href="https://www.google.com/maps/search/?api=1&query=Ibagu%C3%A9%2C%20Tolima%2C%20Colombia" target="_blank" rel="noopener noreferrer">Abrir mapa <Icon name="arrow" size={15} /></a></div><div className="footer-links"><span>Contacto</span><a href="tel:+573202500887">+57 320 250 0887</a><a href="mailto:limpiaya.servicio@gmail.com">limpiaya.servicio@gmail.com</a><a href="/privacidad.html">Aviso de privacidad</a></div></div>
+      <div className="shell footer-main"><div className="footer-brand"><img src="/limpiaya-logo.webp" width="144" height="44" alt="Limpiaya" /><p>Hacemos que cuidar tus espacios sea más sencillo.</p></div><div className="footer-links"><span>Estamos en</span><strong>Ibagué, Tolima · Colombia</strong><a href="https://www.google.com/maps/search/?api=1&query=Ibagu%C3%A9%2C%20Tolima%2C%20Colombia" target="_blank" rel="noopener noreferrer">Abrir mapa <Icon name="arrow" size={15} /></a></div><div className="footer-links"><span>Contacto</span><a href="tel:+573202500887">+57 320 250 0887</a><a href="mailto:limpiaya.servicio@gmail.com">limpiaya.servicio@gmail.com</a><a href="/privacidad.html">Aviso de privacidad</a><a href="#admin">Administración</a></div></div>
       <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Limpiaya. Todos los derechos reservados.</span><span>Tu información se usa para gestionar tu solicitud y cuenta.</span></div>
     </footer>
     <WhatsAppLink className="floating-whatsapp" aria-label="Escríbenos por WhatsApp"><Icon name="whatsapp" size={24} /><span>Escríbenos</span></WhatsAppLink>

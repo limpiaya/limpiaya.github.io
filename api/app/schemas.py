@@ -1,6 +1,7 @@
 import re
 from datetime import datetime
 from typing import Annotated
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -91,3 +92,45 @@ class CustomerRead(BaseModel):
     city: str
     created_at: datetime
     updated_at: datetime
+
+
+class AdminCodeRequest(BaseModel):
+    email: EmailStr
+
+
+class AdminCodeVerify(BaseModel):
+    email: EmailStr
+    code: Annotated[str, Field(pattern=r"^\d{6}$")]
+
+
+class AdminSessionRead(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+
+
+class ProductBase(BaseModel):
+    name: Annotated[str, Field(min_length=2, max_length=120, strip_whitespace=True)]
+    category: Annotated[str, Field(min_length=2, max_length=80, strip_whitespace=True)]
+    kind: Literal["elaborado", "distribuido"]
+    description: Annotated[str, Field(min_length=5, max_length=500, strip_whitespace=True)]
+    image: Annotated[str, Field(min_length=1, max_length=240)] = "/limpiaya-logo.webp"
+    price: float | None = Field(default=None, ge=0, le=999999999)
+    active: bool = True
+    sort_order: int = Field(default=0, ge=0, le=10000)
+
+    @field_validator("image")
+    @classmethod
+    def image_must_be_local(cls, value: str) -> str:
+        if value != "/limpiaya-logo.webp" and (not value.startswith("/images/") or ".." in value or value.startswith("//")):
+            raise ValueError("La imagen debe ser una ruta local dentro de /images/")
+        return value
+
+
+class ProductCreate(ProductBase):
+    id: Annotated[str, Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", min_length=2, max_length=60)]
+
+
+class ProductRead(ProductBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: str

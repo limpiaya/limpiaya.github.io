@@ -1,10 +1,15 @@
 import hmac
 import json
 import re
+import secrets
+import smtplib
 import threading
 import time
+import hashlib
+import base64
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
@@ -19,14 +24,18 @@ from sqlalchemy.orm import Session, joinedload
 
 from .config import settings
 from .database import Base, SessionLocal, engine, get_session
-from .models import Customer, CustomerAccount, Inquiry, Service
-from .schemas import CustomerAccountRead, CustomerRead, GoogleTokenRequest, InquiryCreate, InquiryRead, ServiceBase, ServiceCreate, ServiceRead
+from .models import AdminLoginCode, Customer, CustomerAccount, Inquiry, Product, Service
+from .schemas import AdminCodeRequest, AdminCodeVerify, AdminSessionRead, CustomerAccountRead, CustomerRead, GoogleTokenRequest, InquiryCreate, InquiryRead, ProductBase, ProductCreate, ProductRead, ServiceBase, ServiceCreate, ServiceRead
 
 _bearer = HTTPBearer(auto_error=False)
 _rate_lock = threading.Lock()
 _inquiry_attempts: dict[str, list[float]] = {}
 _RATE_WINDOW_SECONDS = 600
 _RATE_LIMIT = 5
+_admin_rate_lock = threading.Lock()
+_admin_attempts: dict[str, list[float]] = {}
+_ADMIN_CODE_TTL_SECONDS = 600
+_ADMIN_SESSION_TTL_SECONDS = 1800
 _CONSENT_VERSION = "cotizacion-v1"
 _CONSENT_TEXT = "Autorizo a Limpiaya a tratar mis datos de contacto y solicitud para responder esta cotización y coordinar el servicio."
 _catalog_path = Path(__file__).resolve().parents[2] / "data" / "services.json"
@@ -75,12 +84,75 @@ async def security_headers(request: Request, call_next):
     return response
 
 
+def _session_token(email: str, expires: int, nonce: str) -> str:
+    payload = f"{email}|{expires}|{nonce}"
+    signature = hmac.new(settings.admin_session_secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return base64.urlsafe_b64encode(f"{payload}|{signature}".encode()).decode().rstrip("=")
+
+
+def _valid_admin_session(token: str) -> bool:
+    if not settings.admin_session_secret:
+        return False
+    try:
+        decoded = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)).decode()
+        email, expires_text, nonce, signature = decoded.split("|", 3)
+        expires = int(expires_text)
+    except (ValueError, UnicodeDecodeError):
+        return False
+    payload = f"{email}|{expires}|{nonce}"
+    expected = hmac.new(settings.admin_session_secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return (
+        hmac.compare_digest(signature, expected)
+        and hmac.compare_digest(email.casefold(), settings.admin_email.casefold())
+        and int(time.time()) < expires
+    )
+
+
 def require_admin(credentials: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> None:
-    if not settings.admin_api_key:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="La administración de la API no está configurada")
     supplied = credentials.credentials if credentials else ""
-    if not hmac.compare_digest(supplied, settings.admin_api_key):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Credenciales inválidas", headers={"WWW-Authenticate": "Bearer"})
+    if supplied and _valid_admin_session(supplied):
+        return
+    if settings.admin_api_key and supplied and hmac.compare_digest(supplied, settings.admin_api_key):
+        return
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sesión administrativa inválida o vencida", headers={"WWW-Authenticate": "Bearer"})
+
+
+def _limit_admin_code_requests(request: Request, email: str) -> None:
+    client = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    keys = {f"ip:{client}", f"email:{email.casefold()}"}
+    with _admin_rate_lock:
+        for key in keys:
+            attempts = [instant for instant in _admin_attempts.get(key, []) if now - instant < 900]
+            if len(attempts) >= 3:
+                _admin_attempts[key] = attempts
+                raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Espera unos minutos antes de solicitar otro código")
+            attempts.append(now)
+            _admin_attempts[key] = attempts
+
+
+def _send_admin_code(code: str) -> None:
+    required = (settings.smtp_host, settings.smtp_user, settings.smtp_password, settings.smtp_from)
+    if not all(required) or not settings.admin_email:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Configura el correo SMTP del administrador en .env")
+    message = EmailMessage()
+    message["Subject"] = "Código seguro de acceso a Limpiaya"
+    message["From"] = settings.smtp_from
+    message["To"] = settings.admin_email
+    message.set_content(
+        f"Tu código de acceso al panel administrativo de Limpiaya es: {code}\n\n"
+        "Vence en 10 minutos y solo se puede usar una vez. Si no solicitaste este acceso, ignora este correo."
+    )
+    try:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=12) as smtp:
+            smtp.ehlo()
+            if settings.smtp_starttls:
+                smtp.starttls()
+                smtp.ehlo()
+            smtp.login(settings.smtp_user, settings.smtp_password)
+            smtp.send_message(message)
+    except (OSError, smtplib.SMTPException):
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="No se pudo enviar el código. Revisa la configuración SMTP.") from None
 
 
 def enforce_inquiry_rate_limit(request: Request) -> None:
@@ -108,6 +180,11 @@ def health(session: Session = Depends(get_session)):
 @app.get("/v1/services", response_model=list[ServiceRead], tags=["services"])
 def list_services(session: Session = Depends(get_session)):
     return session.scalars(select(Service).where(Service.active.is_(True)).order_by(Service.sort_order, Service.name)).all()
+
+
+@app.get("/v1/products", response_model=list[ProductRead], tags=["products"])
+def list_products(session: Session = Depends(get_session)):
+    return session.scalars(select(Product).where(Product.active.is_(True)).order_by(Product.sort_order, Product.name)).all()
 
 
 @app.post("/v1/inquiries", status_code=status.HTTP_201_CREATED, tags=["inquiries"])
@@ -193,6 +270,55 @@ def delete_google_account(
         session.delete(account)
         session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post("/v1/admin/auth/request-code", status_code=status.HTTP_202_ACCEPTED, tags=["admin-auth"])
+def request_admin_code(payload: AdminCodeRequest, request: Request, session: Session = Depends(get_session)):
+    email = str(payload.email).casefold()
+    allowed = bool(settings.admin_email and hmac.compare_digest(email, settings.admin_email.casefold()))
+    _limit_admin_code_requests(request, email if allowed else "unauthorized")
+    if not allowed:
+        return {"status": "accepted", "message": "Si el correo está autorizado, recibirás un código."}
+    if not settings.admin_session_secret:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="La sesión administrativa aún no está configurada")
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    code_hash = hmac.new(settings.admin_session_secret.encode(), f"{email}:{code}".encode(), hashlib.sha256).hexdigest()
+    now = datetime.now(timezone.utc)
+    challenge = AdminLoginCode(email=email, code_hash=code_hash, expires_at=now + timedelta(seconds=_ADMIN_CODE_TTL_SECONDS))
+    session.add(challenge)
+    session.commit()
+    _send_admin_code(code)
+    return {"status": "accepted", "message": "Si el correo está autorizado, recibirás un código."}
+
+
+@app.post("/v1/admin/auth/verify-code", response_model=AdminSessionRead, tags=["admin-auth"])
+def verify_admin_code(payload: AdminCodeVerify, session: Session = Depends(get_session)):
+    email = str(payload.email).casefold()
+    if not settings.admin_email or not hmac.compare_digest(email, settings.admin_email.casefold()) or not settings.admin_session_secret:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Código inválido o vencido")
+    challenge = session.scalar(
+        select(AdminLoginCode)
+        .where(AdminLoginCode.email == email, AdminLoginCode.consumed_at.is_(None))
+        .order_by(AdminLoginCode.created_at.desc())
+        .limit(1)
+    )
+    now = datetime.now(timezone.utc)
+    if challenge is None or challenge.attempts >= 5:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Código inválido o vencido")
+    expires_at = challenge.expires_at.replace(tzinfo=timezone.utc) if challenge.expires_at.tzinfo is None else challenge.expires_at
+    expected = hmac.new(settings.admin_session_secret.encode(), f"{email}:{payload.code}".encode(), hashlib.sha256).hexdigest()
+    challenge.attempts += 1
+    if now >= expires_at or not hmac.compare_digest(challenge.code_hash, expected):
+        if challenge.attempts >= 5 or now >= expires_at:
+            challenge.consumed_at = now
+        session.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Código inválido o vencido")
+    challenge.consumed_at = now
+    session.commit()
+    expires = int(time.time()) + _ADMIN_SESSION_TTL_SECONDS
+    token = _session_token(email, expires, secrets.token_urlsafe(18))
+    return AdminSessionRead(access_token=token, expires_in=_ADMIN_SESSION_TTL_SECONDS)
 
 
 @app.get("/v1/admin/inquiries", response_model=list[InquiryRead], dependencies=[Depends(require_admin)], tags=["admin"])
@@ -283,3 +409,44 @@ def deactivate_service(service_id: str, session: Session = Depends(get_session))
     session.commit()
     session.refresh(service)
     return service
+
+
+@app.get("/v1/admin/products", response_model=list[ProductRead], dependencies=[Depends(require_admin)], tags=["admin"])
+def list_all_products(session: Session = Depends(get_session)):
+    return session.scalars(select(Product).order_by(Product.sort_order, Product.name)).all()
+
+
+@app.post("/v1/admin/products", response_model=ProductRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)], tags=["admin"])
+def create_product(payload: ProductCreate, session: Session = Depends(get_session)):
+    product = Product(**payload.model_dump())
+    session.add(product)
+    try:
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Ya existe un producto con ese identificador") from error
+    session.refresh(product)
+    return product
+
+
+@app.put("/v1/admin/products/{product_id}", response_model=ProductRead, dependencies=[Depends(require_admin)], tags=["admin"])
+def update_product(product_id: str, payload: ProductBase, session: Session = Depends(get_session)):
+    product = session.get(Product, product_id)
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Producto no encontrado")
+    for key, value in payload.model_dump().items():
+        setattr(product, key, value)
+    session.commit()
+    session.refresh(product)
+    return product
+
+
+@app.delete("/v1/admin/products/{product_id}", response_model=ProductRead, dependencies=[Depends(require_admin)], tags=["admin"])
+def deactivate_product(product_id: str, session: Session = Depends(get_session)):
+    product = session.get(Product, product_id)
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Producto no encontrado")
+    product.active = False
+    session.commit()
+    session.refresh(product)
+    return product

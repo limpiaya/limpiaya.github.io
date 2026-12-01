@@ -37,9 +37,10 @@ La API sirve el catálogo de servicios, guarda las solicitudes de cotización y 
 
 Requiere Docker Compose y `openssl` y `age` en la máquina de administración.
 
-1. Genera dos secretos distintos:
+1. Genera los secretos con valores distintos:
 
    ```bash
+   openssl rand -hex 32
    openssl rand -hex 32
    openssl rand -hex 32
    ```
@@ -52,7 +53,7 @@ Requiere Docker Compose y `openssl` y `age` en la máquina de administración.
    ```
 
    El segundo comando muestra el destinatario público que va en `BACKUP_AGE_RECIPIENT`.
-3. Copia `.env.example` a `.env` y completa `POSTGRES_PASSWORD`, `ADMIN_API_KEY`, `GOOGLE_CLIENT_ID`, `BACKUP_AGE_RECIPIENT` y `CORS_ORIGINS`. No subas `.env` ni la clave privada. `GOOGLE_CLIENT_ID` es el identificador público del cliente web; nunca copies el secreto OAuth al frontend ni al repositorio.
+3. Copia `.env.example` a `.env` y completa `POSTGRES_PASSWORD`, `ADMIN_API_KEY`, `ADMIN_SESSION_SECRET`, `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID`, `BACKUP_AGE_RECIPIENT` y SMTP. Para Gmail, crea una contraseña de aplicación y guárdala solo en `.env`. No subas `.env` ni la clave privada ni el secreto OAuth.
 4. Inicia los servicios:
 
    ```bash
@@ -68,12 +69,15 @@ age --decrypt --identity /ruta/segura/age-key.txt backups/limpiaya-FECHA.dump.ag
   | docker compose exec -T db pg_restore --no-owner --no-acl -U limpiaya -d limpiaya
 ```
 
-La API valida las solicitudes, requiere autorización de datos, aplica un límite básico de envíos y protege la administración con `Authorization: Bearer $ADMIN_API_KEY`. El acceso administrativo se hace por API; no hay un panel web ni inicio de sesión de clientes.
+La API valida las solicitudes, requiere autorización de datos y aplica límites de envío. El panel privado se abre en `http://localhost:5173/#admin`; envía un código de un solo uso al correo administrador configurado en `ADMIN_EMAIL`. Configura SMTP en `.env` para que el código llegue al correo (para Gmail, usa una contraseña de aplicación, nunca la contraseña principal). Los códigos vencen en 10 minutos, permiten cinco intentos y se almacenan como hash. Las sesiones firmadas vencen en 30 minutos. El panel permite crear, editar y desactivar productos elaborados o distribuidos por Limpiaya.
+
+El catálogo público de productos se consulta en `GET /v1/products`; las operaciones de administración requieren el token de sesión por `Authorization: Bearer`. La API conserva `ADMIN_API_KEY` para administración desde la línea de comandos. Las imágenes deben existir dentro del sitio, bajo `/images/`, y no se cargan desde URLs externas.
 
 Endpoints principales:
 
 - `GET /health`
 - `GET /v1/services`
+- `GET /v1/products`
 - `POST /v1/inquiries`
 - `POST|DELETE /v1/auth/google` (crear/validar o eliminar cuenta de cliente)
 - `GET /v1/admin/inquiries`
@@ -81,6 +85,9 @@ Endpoints principales:
 - `DELETE /v1/admin/customers/{id}`
 - `GET|POST /v1/admin/services`
 - `PUT|DELETE /v1/admin/services/{id}` (DELETE desactiva el servicio)
+- `POST /v1/admin/auth/request-code` y `POST /v1/admin/auth/verify-code`
+- `GET|POST /v1/admin/products`
+- `PUT|DELETE /v1/admin/products/{id}` (DELETE desactiva el producto)
 
 ## Antes de recibir datos reales
 
