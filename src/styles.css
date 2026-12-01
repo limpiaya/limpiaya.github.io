@@ -642,10 +642,11 @@ body { color: #211532; background: #fbf9ff; }
 .admin-login form .button { border-radius: 10px; }
 
 /* Entrada al viewport y microinteracciones, sin ocultar contenido si JS no está disponible. */
-main > section, .trust-row, .service-card, .product-card { opacity: 1; }
+/* Las animaciones de entrada pertenecen al sitio público; no ocultar las secciones del panel. */
+.site-main > section, .trust-row, .service-card, .product-card { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  main > section, .trust-row, .service-card, .product-card { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1); }
-  main > section.is-visible, .trust-row.is-visible, .service-card.is-visible, .product-card.is-visible { opacity: 1; transform: translateY(0); }
+  .site-main > section, .trust-row, .service-card, .product-card { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1); }
+  .site-main > section.is-visible, .trust-row.is-visible, .service-card.is-visible, .product-card.is-visible { opacity: 1; transform: translateY(0); }
   .service-card:nth-child(3n + 2), .product-card:nth-child(3n + 2) { transition-delay: .08s; }
   .service-card:nth-child(3n), .product-card:nth-child(3n) { transition-delay: .15s; }
   .admin-welcome, .admin-stat, .admin-panel, .admin-quick-card, .admin-section-intro, .admin-catalog-card { animation: dashboard-arrive .55s cubic-bezier(.2,.75,.25,1) both; }
@@ -669,7 +670,7 @@ main > section, .trust-row, .service-card, .product-card { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  main > section, .trust-row, .service-card, .product-card { opacity: 1 !important; transform: none !important; }
+  .site-main > section, .trust-row, .service-card, .product-card { opacity: 1 !important; transform: none !important; }
 }
 
 /* Herramientas de catálogo y edición de solicitudes del panel. */
@@ -680,6 +681,12 @@ main > section, .trust-row, .service-card, .product-card { opacity: 1; }
 .admin-publish-action { color: #4c6e1c !important; border-color: #dce9ba !important; background: #f7fbe9 !important; }
 .admin-inquiry-action { padding: 7px 10px; border: 1px solid #e5dcef; border-radius: 8px; color: #6231c6; background: #fff; cursor: pointer; font-size: 9px; font-weight: 750; white-space: nowrap; transition: background .2s, transform .2s; }
 .admin-inquiry-action:hover { transform: translateY(-1px); background: #f4effb; }
+.admin-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 4px; padding: 12px 14px; border: 1px solid #ebe4f3; border-radius: 12px; color: #786d88; background: #fff; font-size: 12px; }
+.admin-pagination > div { display: flex; align-items: center; gap: 12px; }
+.admin-pagination button { min-height: 34px; padding: 6px 10px; border: 1px solid #e6deef; border-radius: 8px; color: #6231c6; background: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+.admin-pagination button:hover:not(:disabled) { border-color: #cbb6ed; background: #f8f4fd; }
+.admin-pagination button:disabled { color: #b5adbd; cursor: not-allowed; background: #faf9fb; }
+.admin-pagination > div > span { white-space: nowrap; font-weight: 650; }
 .admin-table { min-width: 840px; }
 .admin-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: rgb(25 12 43 / 54%); backdrop-filter: blur(5px); animation: dashboard-arrive .18s ease both; }
 .admin-inquiry-modal { width: min(100%, 720px); max-height: min(90vh, 900px); overflow-y: auto; border: 1px solid #ebe3f3; border-radius: 18px; background: #fff; box-shadow: 0 28px 90px rgb(22 9 40 / 30%); }
@@ -704,6 +711,9 @@ main > section, .trust-row, .service-card, .product-card { opacity: 1; }
   .admin-inquiry-modal .admin-panel-heading { padding: 15px 16px; }
 }
 @media (max-width: 430px) {
+  .admin-pagination { align-items: flex-start; flex-direction: column; }
+  .admin-pagination > div { width: 100%; justify-content: space-between; gap: 6px; }
+  .admin-pagination > div > span { font-size: 11px; }
   .admin-inquiry-form { grid-template-columns: 1fr; }
   .admin-inquiry-wide, .admin-inquiry-consent { grid-column: 1; }
 }
