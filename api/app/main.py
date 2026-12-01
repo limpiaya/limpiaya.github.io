@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session, joinedload
 from .config import settings
 from .database import Base, SessionLocal, engine, get_session
 from .models import AdminLoginCode, Customer, CustomerAccount, Inquiry, Product, Service
-from .schemas import AdminCodeRequest, AdminCodeVerify, AdminSessionRead, CustomerAccountRead, CustomerRead, GoogleTokenRequest, InquiryCreate, InquiryRead, ProductBase, ProductCreate, ProductRead, ServiceBase, ServiceCreate, ServiceRead
+from .schemas import AdminCodeRequest, AdminCodeVerify, AdminSessionRead, CustomerAccountRead, CustomerRead, GoogleTokenRequest, InquiryCreate, InquiryRead, InquiryStatusUpdate, ProductBase, ProductCreate, ProductRead, ServiceBase, ServiceCreate, ServiceRead
 
 _bearer = HTTPBearer(auto_error=False)
 _rate_lock = threading.Lock()
@@ -66,7 +66,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
     max_age=600,
 )
@@ -349,6 +349,34 @@ def list_inquiries(
         )
         for item in inquiries
     ]
+
+
+@app.patch("/v1/admin/inquiries/{inquiry_id}", response_model=InquiryRead, dependencies=[Depends(require_admin)], tags=["admin"])
+def update_inquiry_status(inquiry_id: int, payload: InquiryStatusUpdate, session: Session = Depends(get_session)):
+    inquiry = session.scalar(
+        select(Inquiry).options(joinedload(Inquiry.customer), joinedload(Inquiry.service)).where(Inquiry.id == inquiry_id)
+    )
+    if inquiry is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Solicitud no encontrada")
+    inquiry.status = payload.status
+    session.commit()
+    session.refresh(inquiry)
+    return InquiryRead(
+        id=inquiry.id,
+        customer_id=inquiry.customer.id,
+        customer_name=inquiry.customer.name,
+        phone=inquiry.customer.phone,
+        email=inquiry.customer.email,
+        city=inquiry.customer.city,
+        service_id=inquiry.service.id,
+        service_name=inquiry.service.name,
+        message=inquiry.message,
+        status=inquiry.status,
+        consent_version=inquiry.consent_version,
+        consent_text=inquiry.consent_text,
+        consented_at=inquiry.consented_at,
+        created_at=inquiry.created_at,
+    )
 
 
 @app.get("/v1/admin/customers", response_model=list[CustomerRead], dependencies=[Depends(require_admin)], tags=["admin"])

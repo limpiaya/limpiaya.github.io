@@ -74,6 +74,10 @@ class InquiryRead(BaseModel):
     created_at: datetime
 
 
+class InquiryStatusUpdate(BaseModel):
+    status: Literal["new", "contacted", "quoted", "closed"]
+
+
 class GoogleTokenRequest(BaseModel):
     credential: Annotated[str, Field(min_length=100, max_length=8192)]
 
