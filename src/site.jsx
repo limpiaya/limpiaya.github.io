@@ -125,7 +125,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const targets = 'main > section, .trust-row, .service-card, .product-card';
+    const targets = '.site-main > section, .trust-row, .service-card, .product-card';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion || !('IntersectionObserver' in window)) {
       document.querySelectorAll(targets).forEach((node) => node.classList.add('is-visible'));
@@ -213,7 +213,7 @@ function App() {
       </div>
     </header>
 
-    <main>
+    <main className="site-main">
       <section className="hero" id="inicio">
         <div className="shell hero-grid">
           <div className="hero-copy">
