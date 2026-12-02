@@ -1,5 +1,5 @@
 :root {
-  font-family: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  font-family: 'Cabin', Helvetica, Arial, sans-serif;
   color: #203746;
   background: #f7f9fa;
   font-synthesis: none;
@@ -15,7 +15,7 @@
   --muted: #657782;
   --line: #dfe7eb;
   --white: #fff;
-  --display: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  --display: 'Cabin', Helvetica, Arial, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -815,3 +815,48 @@ body { color: #203746; background: #f8faf9; }
 .admin-login-page .admin-login { border-color: #e1e8e9; }.admin-login-mark { color: #fff; background: #286879; }.admin-login .eyebrow { color: #66818b; }
 .admin-login h1, .admin-login > strong { color: #294653; }.admin-login input:focus { outline-color: #4b8ba0; }
 @media (max-width: 720px) { .admin-sidebar { background: #193742; border-color: #315c68; }.admin-nav-item.is-active { box-shadow: inset 0 2px #a8cc68; } }
+
+
+/* Acabado tipográfico, iconografía y estados de interacción de marca. */
+:root { font-family: 'Cabin', Helvetica, Arial, sans-serif; --display: 'Cabin', Helvetica, Arial, sans-serif; }
+body, button, input, select, textarea { font-family: 'Cabin', Helvetica, Arial, sans-serif; }
+.admin-app { font-family: 'Cabin', Helvetica, Arial, sans-serif; }
+.admin-login-page { min-height: 100svh; gap: 0; padding: clamp(22px, 6vw, 64px); background: radial-gradient(ellipse at 82% 13%, #e5f0e2 0, transparent 34%), radial-gradient(ellipse at 12% 88%, #eaf2f3 0, transparent 36%), #f8faf9; }
+.admin-login-brand { display: inline-flex; margin-bottom: 24px; transition: transform .25s ease; }
+.admin-login-brand:hover { transform: translateY(-2px); }
+.admin-login-brand img { display: block; width: 176px; height: auto; object-fit: contain; }
+.admin-login-page .admin-login { position: relative; width: min(100%, 440px); margin: 0; padding: clamp(26px, 5vw, 40px); overflow: hidden; border: 1px solid #e1e8e9; border-radius: 24px; background: rgb(255 255 255 / 94%); box-shadow: 0 28px 80px rgb(25 55 66 / 12%), 0 3px 10px rgb(25 55 66 / 4%); animation: dashboard-arrive .55s cubic-bezier(.2,.75,.25,1) both; }
+.admin-login-page .admin-login::before { position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, #75a92a, #286879 72%); content: ''; }
+.admin-login-mark { width: 46px; height: 46px; margin-bottom: 19px; border-radius: 15px; box-shadow: 0 7px 18px rgb(40 104 121 / 18%); }
+.admin-login h1 { margin: 8px 0 10px; color: #294653; font-size: clamp(25px, 6vw, 29px); font-weight: 700; letter-spacing: -.035em; }
+.admin-login > p:not(.eyebrow) { color: #657782; line-height: 1.65; }
+.admin-login > strong { overflow-wrap: anywhere; color: #294653; font-size: 13px; }
+.admin-login form { gap: 14px; }
+.admin-login form .button { min-height: 48px; justify-content: center; border-radius: 11px; font-size: 13px; box-shadow: 0 9px 22px rgb(32 93 112 / 16%); transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.admin-login form .button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 13px 27px rgb(32 93 112 / 23%); }
+.admin-login input { max-width: none; min-height: 48px; border-radius: 10px; font-size: 16px; }
+.admin-login .admin-link-button { color: #286879; font: inherit; font-size: 13px; }
+.admin-nav-icon, .admin-stat-icon, .admin-quick-card > span, .admin-empty > span { display: grid; place-items: center; }
+.admin-nav-icon svg { width: 19px; height: 19px; }
+.admin-stat-icon svg, .admin-quick-card > span svg { width: 21px; height: 21px; }
+.admin-stat, .admin-panel, .admin-quick-card, .admin-catalog-card { box-shadow: 0 4px 16px rgb(35 63 70 / 4%); transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
+.admin-quick-card:hover, .admin-catalog-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgb(35 63 70 / 10%); }
+.admin-stat-icon { border-radius: 12px; }
+.admin-nav-item, .admin-refresh, .admin-refresh-inline, .admin-logout, .admin-inquiry-action, .admin-card-actions button, .admin-pagination button { transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.admin-nav-item { border-radius: 10px; }
+.admin-nav-item:hover .admin-nav-icon { transform: translateY(-1px); }
+.admin-nav-icon { transition: transform .2s ease, color .2s ease; }
+.admin-refresh:hover:not(:disabled) { transform: rotate(18deg); }
+:where(a, button, input, select, textarea):focus-visible { outline: 3px solid rgb(117 169 42 / 35%); outline-offset: 3px; }
+.site-main > section, .trust-row, .service-card, .product-card { transition-property: opacity, transform, box-shadow, border-color; }
+@media (max-width: 720px) {
+  .admin-login-page { align-content: center; padding: 24px 18px; }
+  .admin-login-brand { margin-bottom: 18px; }
+  .admin-login-brand img { width: 156px; }
+  .admin-login-page .admin-login { border-radius: 20px; }
+  .admin-stat-grid { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-page .admin-login { animation: none; }
+  .admin-quick-card:hover, .admin-catalog-card:hover { transform: none; }
+}
