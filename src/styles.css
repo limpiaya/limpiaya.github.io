@@ -726,3 +726,92 @@ body { color: #211532; background: #fbf9ff; }
 .whatsapp-link.floating-whatsapp { color: #fff; background: #25d366; box-shadow: 0 12px 34px rgb(37 211 102 / 30%); }
 .whatsapp-link.floating-whatsapp:hover { background: #1da851; box-shadow: 0 16px 38px rgb(29 168 81 / 36%); }
 .form-result a.whatsapp-link { color: #08783f; }
+
+/* Paleta de marca basada en el azul petróleo y el verde del logotipo. */
+:root {
+  --forest: #294653;
+  --forest-deep: #193742;
+  --leaf: #75a92a;
+  --mint: #edf3ef;
+  --paper: #f8faf9;
+  --ink: #203746;
+  --muted: #657782;
+  --line: #dfe7eb;
+  --limpiaya-violet: #286879;
+  --limpiaya-lilac: #eaf2f3;
+}
+body { color: #203746; background: #f8faf9; }
+.site-header { background: rgb(248 250 249 / 92%); border-color: rgb(220 230 233 / 85%); }
+.main-nav a { color: #627783; }.main-nav a:hover { color: #28718a; }
+.header-cta:not(.whatsapp-link), .button-primary { color: #fff; background: #205d70; box-shadow: 0 9px 24px rgb(32 93 112 / 18%); }
+.header-cta:not(.whatsapp-link):hover, .button-primary:hover { background: #174b5b; box-shadow: 0 14px 30px rgb(23 75 91 / 25%); }
+.menu-toggle { color: #205d70; }
+.hero { background: radial-gradient(ellipse at 84% 13%, #e6f0e2 0, transparent 34%), radial-gradient(ellipse at 5% 60%, #edf4f3 0, transparent 28%), #f8faf9; }
+.hero::before { border-color: rgb(40 113 138 / 12%); }
+.eyebrow, .hero-lead, .hero-note, .section-heading > p, .contact-copy > p:not(.eyebrow) { color: #657782; }
+.eyebrow-dot { background: #69a51d; box-shadow: 0 0 0 5px #eaf2dc; }
+.hero h1, .section-heading h2, .coverage-copy h2, .contact-copy h2, .service-content h3, .product-card h3, .form-heading h3 { color: #294653; }
+.hero h1 span, .section-heading h2 span, .contact-copy h2 span, .hero-note svg { color: #5d971b; }
+.hero-photo { background: #e4eceb; box-shadow: 0 30px 75px rgb(31 61 71 / 15%); }
+.hero-photo::after { background: linear-gradient(180deg, transparent 65%, rgb(25 55 66 / 20%)); }
+.hero-leaf { border-color: rgb(40 113 138 / 10%); background: #e5eddf; }
+.stamp-icon, .trust-icon { color: #4d7f20; background: #edf4e2; }
+.hero-stamp strong, .trust-row strong, .contact-methods strong { color: #294653; }
+.trust-row > div { border-color: #e1e9e6; background: rgb(255 255 255 / 84%); box-shadow: 0 8px 20px rgb(37 67 72 / 4%); }
+.trust-row > div + div { border-left-color: #e1e9e6; }
+.filter-chip { border-color: #dce5e9; color: #657782; }
+.filter-chip:hover, .filter-chip.active { border-color: #205d70; background: #205d70; box-shadow: 0 6px 16px rgb(32 93 112 / 16%); }
+.service-card, .product-card { border-color: #e1e9e6; box-shadow: 0 5px 20px rgb(35 63 70 / 5%); }
+.service-card:hover, .product-card:hover { border-color: #cbded0; box-shadow: 0 22px 45px rgb(35 63 70 / 11%); }
+.service-image, .product-image { background: #eaf1ed; }
+.products-section, .privacy-section { background: #f0f5f2; }
+.service-link, .text-link { color: #267348; }.service-link:hover, .text-link:hover { color: #185d37; }
+.service-category { color: #68836c; }
+.coverage-section { color: #fff; background: linear-gradient(125deg, #193742 0%, #245768 58%, #28718a 100%); }
+.coverage-copy h2 span { color: #b8d781; }.eyebrow-light { color: #d4e2e4; }
+.coverage-copy > p:not(.eyebrow) { color: #d3e0e2; }
+.coverage-art { border-color: rgb(255 255 255 / 19%); background: radial-gradient(ellipse at 50% 45%, #3a7580 0, #285968 52%, #1d424e 100%); }
+.map-ring { border-color: rgb(184 215 129 / 28%); }.map-pin { color: #25414a; background: #b8d781; box-shadow: 0 0 0 12px rgb(184 215 129 / 16%), 0 0 42px rgb(184 215 129 / 30%); }
+.button-white { color: #244957; }.button-white:hover { color: #193742; background: #d9eabd; }
+.contact-section { background: #f8faf9; }
+.method-icon { border-color: #dfe7e8; color: #28718a; }
+.contact-methods > a:hover .method-icon { background: #eaf2f3; }
+.form-heading > span, .form-grid label > span:not(:last-child) { color: #66836e; }
+.form-grid input:not([type=checkbox]), .form-grid select, .form-grid textarea { border-color: #dce5e7; background: #fbfcfb; }
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: #4b8ba0; box-shadow: 0 0 0 4px rgb(75 139 160 / 13%); }
+.consent input { accent-color: #28718a; }.consent a, .privacy-inner a { color: #28718a; }
+.privacy-icon { color: #28718a; background: #e7f0f1; }.privacy-kicker { color: #294653; }
+.site-footer { color: #e2ebed; background: #193742; }.footer-links > span, .footer-bottom { color: #b9cbcf; }.footer-links a:hover { color: #b8d781; }
+
+.admin-app { color: #294653; background: #f2f6f4; }
+.admin-sidebar { color: #e5edef; background: linear-gradient(180deg, #244957 0%, #193742 100%); }
+.admin-side-brand small, .admin-nav-label { color: #acc2c7; }.admin-brand-mark { color: #203f49; background: #b8d781; }
+.admin-nav-item { color: #d4e1e3; }.admin-nav-item:hover { background: rgb(255 255 255 / 9%); }
+.admin-nav-item.is-active { background: #315c68; box-shadow: inset 3px 0 #a8cc68; }
+.admin-nav-icon { color: #bdd1d4; }.admin-sidebar-bottom { border-color: rgb(255 255 255 / 15%); color: #bacdd0; }.admin-online-dot { background: #a8cc68; }
+.admin-topbar { border-color: #e1e8e9; background: rgb(255 255 255 / 94%); }.admin-breadcrumb, .admin-user small { color: #72848c; }
+.admin-topbar h1, .admin-welcome h2, .admin-section-intro h2, .admin-panel-heading h2 { color: #294653; }
+.admin-avatar { color: #286879; background: #e8f1f1; }
+.admin-refresh, .admin-refresh-inline { border-color: #dce5e8; color: #286879; }.admin-refresh:hover, .admin-refresh-inline:hover { background: #edf4f3; }
+.admin-content { color: #294653; }
+.admin-primary-action { background: #205d70; box-shadow: 0 7px 17px rgb(32 93 112 / 17%); }
+.admin-primary-action:hover { background: #174b5b; box-shadow: 0 10px 21px rgb(23 75 91 / 23%); }
+.admin-stat { border-color: #e1e8e9; }.admin-stat::before { background: linear-gradient(90deg, #286879, #8dbb54); }.admin-stat > strong { color: #294653; }
+.tone-blue, .tone-purple { color: #286879; background: #e8f1f1; }.tone-green { color: #4d7f20; background: #edf4e2; }
+.admin-panel, .admin-quick-card { border-color: #e1e8e9; }.admin-panel-heading { border-color: #e8edef; }
+.admin-text-action, .admin-table a { color: #28718a; }
+.admin-table th { color: #71848c; background: #f5f8f7; }.admin-table td { color: #5e737d; border-color: #e9eef0; }.admin-table td strong { color: #294653; }.admin-table td small { color: #829198; }
+.admin-table td select, .admin-toolbar > select, .admin-search, .admin-catalog-toolbar select { border-color: #dce5e8; color: #4e6570; }.admin-search input { color: #294653; }
+.status-active { color: #4d742b; background: #edf4e2; }.status-contacted { color: #286879; background: #e8f1f1; }
+.admin-quick-card { color: #294653; }.admin-quick-card > span, .admin-empty > span { color: #286879; background: #e8f1f1; }
+.admin-count-pill { border-color: #dfe7eb; color: #647983; }.admin-empty strong, .admin-catalog-copy h3 { color: #294653; }
+.admin-catalog-card { border-color: #e1e8e9; }.admin-catalog-image { background: #eaf1ed; }.admin-category-label, .admin-catalog-copy p { color: #71828a; }
+.admin-card-actions { border-color: #e9eef0; }.admin-card-actions button, .admin-inquiry-action { border-color: #dce5e8; color: #286879; }
+.admin-catalog-form label, .admin-inquiry-form label { color: #4e6570; }
+.admin-catalog-form input, .admin-catalog-form select, .admin-catalog-form textarea, .admin-inquiry-form input, .admin-inquiry-form select, .admin-inquiry-form textarea { border-color: #dce5e8; color: #294653; background: #fbfcfc; }
+.admin-switch input { accent-color: #286879; }.admin-close, .admin-cancel { border-color: #dce5e8; color: #5d737e; }
+.admin-toast { border-color: #dae8ca; color: #426a31; background: #f3f8eb; }.admin-footer { color: #829198; }.admin-footer span { color: #4f7d34; }
+.admin-login-page { background: radial-gradient(ellipse at 82% 10%, #e6f0e2 0, transparent 36%), radial-gradient(ellipse at 12% 90%, #eaf2f3 0, transparent 34%), #f8faf9; }
+.admin-login-page .admin-login { border-color: #e1e8e9; }.admin-login-mark { color: #fff; background: #286879; }.admin-login .eyebrow { color: #66818b; }
+.admin-login h1, .admin-login > strong { color: #294653; }.admin-login input:focus { outline-color: #4b8ba0; }
+@media (max-width: 720px) { .admin-sidebar { background: #193742; border-color: #315c68; }.admin-nav-item.is-active { box-shadow: inset 0 2px #a8cc68; } }
